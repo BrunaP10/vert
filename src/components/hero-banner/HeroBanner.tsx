@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { TouchEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -38,6 +39,7 @@ const banners = [
 
 export default function HeroBanner() {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const touchStartX = useRef<number | null>(null);
 
   const nextSlide = () => {
     setCurrentIndex((current) => (current + 1) % banners.length);
@@ -49,6 +51,34 @@ export default function HeroBanner() {
     );
   };
 
+  const handleTouchStart = (e: TouchEvent<HTMLElement>) => {
+    touchStartX.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (e: TouchEvent<HTMLElement>) => {
+    if (touchStartX.current === null) return;
+
+    const touchEndX = e.changedTouches[0]?.clientX;
+
+    if (touchEndX === undefined) {
+      touchStartX.current = null;
+      return;
+    }
+
+    const distance = touchStartX.current - touchEndX;
+    const minimumSwipeDistance = 50;
+
+    if (Math.abs(distance) >= minimumSwipeDistance) {
+      if (distance > 0) {
+        nextSlide();
+      } else {
+        previousSlide();
+      }
+    }
+
+    touchStartX.current = null;
+  };
+
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentIndex((current) => (current + 1) % banners.length);
@@ -58,7 +88,15 @@ export default function HeroBanner() {
   }, []);
 
   return (
-    <section className={styles.hero} aria-label="Destaques VÉRT">
+    <section
+      className={styles.hero}
+      aria-label="Destaques VÉRT"
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+      onTouchCancel={() => {
+        touchStartX.current = null;
+      }}
+    >
       {banners.map((banner, index) => (
         <div
           key={banner.src}
@@ -133,7 +171,7 @@ export default function HeroBanner() {
             key={banner.src}
             type="button"
             aria-label={`Ir para o banner ${index + 1}`}
-            aria-current={currentIndex === index}
+            aria-current={currentIndex === index ? "true" : undefined}
             className={`${styles.indicator} ${
               currentIndex === index
                 ? styles.indicatorActive

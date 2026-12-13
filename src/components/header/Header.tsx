@@ -7,6 +7,7 @@ import { Menu, ShoppingBag } from "lucide-react";
 import Sidebar from "../sidebar/Sidebar";
 import CartSidebar from "../cart-sidebar/CartSidebar";
 import styles from "./Header.module.css";
+import Link from "next/link";
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -32,14 +33,16 @@ export default function Header() {
             <Menu size={23} strokeWidth={1.5} />
           </button>
 
-          <Image
-            src="/images/logo/logo-black.jpg"
-            alt="VÉRT"
-            width={300}
-            height={99}
-            priority
-            className={styles.logo}
-          />
+          <Link href="/" aria-label="Voltar para a página inicial">
+            <Image
+              src="/images/logo/logo-black.jpg"
+              alt="VÉRT"
+              width={300}
+              height={99}
+              priority
+              className={styles.logo}
+            />
+          </Link>
 
           <button
             className={styles.cartButton}
